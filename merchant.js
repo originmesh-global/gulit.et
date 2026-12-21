@@ -120,9 +120,7 @@ function openSellModal() {
   if (!user) {
     body.innerHTML = `
       <div style="text-align:center; padding:12px 8px;">
-        <div style="width:54px; height:54px; margin:0 auto 12px; border-radius:50%; background:#E7F4EC; color:#0E7C4A; display:flex; align-items:center; justify-content:center; font-size:1.5rem;">
-          🏪
-        </div>
+        <img src="og_and_logo_assets/logo/gulit-logo-tag.png" alt="Gulit.et" style="height:56px; width:auto; display:block; margin:0 auto 14px;" />
         <h2 id="sellModalTitle" class="modal-title" style="margin-bottom:8px;">Merchant Account Required</h2>
         <p class="modal-desc" style="margin-bottom:18px;">
           To post items for sale on <strong>Gulit Online Shopping</strong>, you need a registered seller account. This helps buyers find and contact verified merchants easily.
@@ -197,14 +195,10 @@ function openSellModal() {
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div style="display:grid; grid-template-columns:1fr; gap:10px;">
           <div>
             <label class="filter-label" for="sellPrice">Selling Price (ETB) *</label>
             <input type="number" id="sellPrice" min="50" class="search-input" style="width:100%; border:1px solid #D1D5DB; border-radius:8px; padding:10px;" placeholder="15000" required />
-          </div>
-          <div>
-            <label class="filter-label" for="sellOriginalPrice">Old Price (Optional)</label>
-            <input type="number" id="sellOriginalPrice" min="50" class="search-input" style="width:100%; border:1px solid #D1D5DB; border-radius:8px; padding:10px;" placeholder="18000" />
           </div>
         </div>
 
@@ -305,7 +299,6 @@ function openSellModal() {
     document.getElementById('postProductForm').addEventListener('submit', e => {
       e.preventDefault();
       const price = Number(document.getElementById('sellPrice').value);
-      const origInput = Number(document.getElementById('sellOriginalPrice').value);
 
       const newProduct = {
         id: Date.now(),
@@ -313,10 +306,9 @@ function openSellModal() {
         category: document.getElementById('sellCategory').value,
         condition: document.getElementById('sellCondition').value,
         price,
-        originalPrice: origInput > price ? origInput : price,
         rating: 5.0,
         reviews: 1,
-        seller: document.getElementById('sellShopName').value.trim(),
+        seller: document.getElementById('sellShopName').value.trim() || 'Local Seller',
         region: document.getElementById('sellRegion').value,
         location: document.getElementById('sellCity').value,
         phone: document.getElementById('sellPhone').value.trim(),

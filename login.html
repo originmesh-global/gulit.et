@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07301F" />
+  <link rel="icon" type="image/png" href="og_and_logo_assets/logo/favicon.png" />
+  <link rel="apple-touch-icon" href="og_and_logo_assets/logo/apple-touch-icon.png" />
+  <title>Sign In | Gulit Online Shopping</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="auth.js" defer></script>
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-promo" aria-label="About Gulit">
+      <a class="auth-brand" href="index.html" aria-label="Gulit home"><img src="og_and_logo_assets/logo/gulit-logo-horizontal-white.png" alt="Gulit.et" style="height:48px; width:auto;" /></a>
+      <div class="auth-promo-copy">
+        <h1>Welcome back to Ethiopia's marketplace.</h1>
+        <p>Sign in to keep your favorite local finds and post listings as a verified merchant.</p>
+      </div>
+      <ul class="auth-benefits">
+        <li>✓ Discover trusted local sellers</li>
+        <li>✓ Shop favorites from across Ethiopia</li>
+        <li>✓ Contact sellers directly</li>
+      </ul>
+    </section>
+    <section class="auth-panel" aria-labelledby="loginTitle">
+      <img class="auth-panel-logo" src="og_and_logo_assets/logo/gulit-logo-horizontal.png" alt="Gulit.et" />
+      <h2 id="loginTitle">Sign in</h2>
+      <p class="auth-intro">Demo preview mode: session is stored locally in your browser (do not enter a real password).</p>
+      <form class="auth-form" data-auth-form="login" novalidate>
+        <label class="auth-field" for="loginEmail">
+          Email address
+          <input id="loginEmail" name="email" type="email" autocomplete="username" required />
+        </label>
+        <label class="auth-field" for="loginPassword">
+          Password
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <button class="auth-submit" type="submit">Sign in</button>
+        <p class="auth-message" data-auth-message role="status" aria-live="polite"></p>
+      </form>
+      <p class="auth-switch">New to Gulit? <a id="toSignupLink" href="signup.html">Create an account</a></p>
+      <a class="auth-back-link" href="index.html">← Back to shopping</a>
+    </section>
+  </main>
+</body>
+</html>

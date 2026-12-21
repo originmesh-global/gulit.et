@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07301F" />
+  <link rel="icon" type="image/png" href="og_and_logo_assets/logo/favicon.png" />
+  <link rel="apple-touch-icon" href="og_and_logo_assets/logo/apple-touch-icon.png" />
+  <title>Create Account | Gulit Online Shopping</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="auth.js" defer></script>
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-promo" aria-label="About Gulit">
+      <a class="auth-brand" href="index.html" aria-label="Gulit home"><img src="og_and_logo_assets/logo/gulit-logo-horizontal-white.png" alt="Gulit.et" style="height:48px; width:auto;" /></a>
+      <div class="auth-promo-copy">
+        <h1>Create an account to explore products or register as a Gulit merchant.</h1>
+      </div>
+      <ul class="auth-benefits">
+        <li>✓ Shop unique Ethiopian crafts</li>
+        <li>✓ Find phones, fashion, and more</li>
+        <li>✓ Post listings with your shop contact</li>
+      </ul>
+    </section>
+    <section class="auth-panel" aria-labelledby="signupTitle">
+      <img class="auth-panel-logo" src="og_and_logo_assets/logo/gulit-logo-cart.png" alt="Gulit.et" />
+      <h2 id="signupTitle">Create your account</h2>
+      <p class="auth-intro">Demo preview mode: passwords are not stored. Session data stays in your browser.</p>
+      <form class="auth-form" data-auth-form="signup" novalidate>
+        <label class="auth-field" for="signupName">
+          Full name
+          <input id="signupName" name="name" type="text" autocomplete="name" required />
+        </label>
+        <label class="auth-field" for="signupShopName">
+          Shop / Merchant name (optional)
+          <input id="signupShopName" name="shopName" type="text" placeholder="e.g., Bole Mobile Shop" />
+        </label>
+        <label class="auth-field" for="signupPhone">
+          Phone number (for buyers)
+          <input id="signupPhone" name="phone" type="tel" placeholder="+251 911 000 000" />
+        </label>
+        <label class="auth-field" for="signupRegion">
+          Region
+          <select id="signupRegion" name="region" required>
+            <option value="">Select region</option>
+          </select>
+        </label>
+        <label class="auth-field" for="signupCity">
+          City
+          <select id="signupCity" name="city" required disabled>
+            <option value="">Select city</option>
+          </select>
+        </label>
+        <label class="auth-field" for="signupEmail">
+          Email address
+          <input id="signupEmail" name="email" type="email" autocomplete="email" required />
+        </label>
+        <label class="auth-field" for="signupPassword">
+          Password
+          <input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="8" required />
+        </label>
+        <label class="auth-field" for="signupPasswordConfirm">
+          Confirm password
+          <input id="signupPasswordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="8" required />
+        </label>
+        <button class="auth-submit" type="submit">Create account</button>
+        <p class="auth-message" data-auth-message role="status" aria-live="polite"></p>
+      </form>
+      <p class="auth-switch">Already have an account? <a id="toLoginLink" href="login.html">Sign in</a></p>
+      <a class="auth-back-link" href="index.html">← Back to shopping</a>
+    </section>
+  </main>
+</body>
+</html>

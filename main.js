@@ -141,18 +141,13 @@ function getCityOptionsForRegion(region) {
   const listed = Array.isArray(ETHIOPIA_REGIONS[region]) ? ETHIOPIA_REGIONS[region] : [];
   const productCities = getAllProducts().map(product => String(product.location || '').trim()).filter(Boolean);
   const inferred = productCities.filter(city => getRegionForCity(city) === region);
-  // Keep the region's canonical city list visible even when no products are currently listed there.
-  const normalized = new Map();
+  // Normalize duplicates such as Shashemane / Shashamane while preserving a readable label.
+  const unique = new Map();
   [...listed, ...inferred].forEach(city => {
-    const value = String(city || '').trim();
-    if (value) normalized.set(value.toLocaleLowerCase(), value);
+    const key = city.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+    if (key && !unique.has(key)) unique.set(key, city);
   });
-  // Common spelling variants should resolve to the same city filter.
-  if (region === 'Oromia') {
-    normalized.delete('shashemane');
-    normalized.set('shashamane', 'Shashamane');
-  }
-  return [...normalized.values()].sort((a, b) => a.localeCompare(b));
+  return [...unique.values()].sort((a, b) => a.localeCompare(b));
 }
 
 function syncLocationControls() {
@@ -196,8 +191,7 @@ function renderHeaderLocationMenu() {
   if (headerLocationView === 'cities' && headerLocationRegion) {
     title.textContent = headerLocationRegion;
     back.hidden = false;
-    const cities = getCityOptionsForRegion(headerLocationRegion);
-    options.innerHTML = makeOption(`All ${headerLocationRegion}`, 'Show listings across this region', 'all-region', state.deliveryRegion === headerLocationRegion && state.deliveryCity === 'All Cities') + cities.map(city => makeOption(city, 'View listings in this city', `city:${city}`, state.deliveryRegion === headerLocationRegion && state.deliveryCity.toLocaleLowerCase() === city.toLocaleLowerCase())).join('') + (cities.length ? '' : '<p class="header-location-empty">No cities are configured for this region yet.</p>');
+    options.innerHTML = makeOption(`All ${headerLocationRegion}`, 'Show listings across this region', 'all-region', state.deliveryRegion === headerLocationRegion && state.deliveryCity === 'All Cities') + getCityOptionsForRegion(headerLocationRegion).map(city => makeOption(city, 'View listings in this city', `city:${city}`, state.deliveryRegion === headerLocationRegion && state.deliveryCity === city)).join('');
   } else {
     title.textContent = 'Choose a region';
     back.hidden = true;
@@ -247,7 +241,7 @@ function getFilteredProducts() {
     const matchesDeals = !state.dealsOnly || getDiscountPercent(p.price, p.originalPrice) > 0;
     const productRegion = getRegionForCity(p.location);
     const matchesRegion = state.deliveryRegion === 'All Ethiopia' || productRegion === state.deliveryRegion;
-    const matchesCity = state.deliveryCity === 'All Cities' || String(p.location || '').trim().toLocaleLowerCase() === String(state.deliveryCity).trim().toLocaleLowerCase() || (state.deliveryCity === 'Shashamane' && String(p.location || '').trim().toLocaleLowerCase() === 'shashemane');
+    const matchesCity = state.deliveryCity === 'All Cities' || p.location === state.deliveryCity;
     const matchesLocation = matchesRegion && matchesCity;
 
     return (
@@ -751,20 +745,32 @@ function initEventListeners() {
     headerLocationRegion = null;
     renderHeaderLocationMenu();
   });
-  locationOptions.addEventListener('click', e => {
+  // Handle selection on the whole menu (not only the options list). This keeps
+  // the second-level city view reliable on desktop and inside the mobile drawer.
+  locationMenu.addEventListener('click', e => {
     const option = e.target.closest('[data-location-action]');
     if (!option) return;
-    const action = option.dataset.locationAction;
+    e.preventDefault();
+    e.stopPropagation();
+    const action = option.dataset.locationAction || '';
     if (action === 'all-ethiopia') {
       applyHeaderLocation('All Ethiopia', 'All Cities');
     } else if (action === 'all-region') {
       applyHeaderLocation(headerLocationRegion, 'All Cities');
     } else if (action.startsWith('region:')) {
-      headerLocationRegion = action.slice(7);
+      const selectedRegion = action.slice(7);
+      if (!ETHIOPIA_REGIONS[selectedRegion]) return;
+      headerLocationRegion = selectedRegion;
       headerLocationView = 'cities';
       renderHeaderLocationMenu();
+      // Keep the menu open and visibly move to the city list.
+      locationMenu.hidden = false;
+      document.getElementById('citySelector')?.setAttribute('aria-expanded', 'true');
     } else if (action.startsWith('city:')) {
-      applyHeaderLocation(headerLocationRegion, action.slice(5));
+      const selectedCity = action.slice(5);
+      if (headerLocationRegion && getCityOptionsForRegion(headerLocationRegion).includes(selectedCity)) {
+        applyHeaderLocation(headerLocationRegion, selectedCity);
+      }
     }
   });
   document.addEventListener('click', e => {

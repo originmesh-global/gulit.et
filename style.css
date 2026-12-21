@@ -2228,16 +2228,11 @@ body.filter-modal-open{overflow:hidden}
 
 
 /* Premium cascading location picker in the main header */
-.location-picker { position:relative; background:var(--bg-card) !important; border-color:var(--border) !important; color:var(--text-main) !important; }
+.location-picker { position:relative; }
 .location-meta { min-width:0; }
-.location-select-button { color:var(--text-main) !important; }
-.location-label { color:var(--text-muted) !important; }
-:root[data-theme="light"] .location-picker { background:#fff !important; color:#172033 !important; }
-:root[data-theme="light"] .location-select-button { color:#172033 !important; }
-:root[data-theme="light"] .location-label { color:#64748b !important; }
-:root[data-theme="dark"] .location-picker { background:#121d2d !important; color:#e7edf5 !important; }
-:root[data-theme="dark"] .location-select-button { color:#e7edf5 !important; }
-:root[data-theme="dark"] .location-label { color:#a9b7c9 !important; }
+.location-select-button { color:var(--text-main,#f8fafc); }
+:root:not([data-theme="light"]) .location-select-button { color:#fff !important; }
+:root:not([data-theme="light"]) .location-label { color:#aebbd0; }
 .header-location-menu { position:absolute; z-index:1800; top:calc(100% + 12px); left:0; width:min(340px, calc(100vw - 32px)); max-height:min(68vh,520px); display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--border,rgba(148,163,184,.25)); border-radius:16px; background:var(--bg-card,#111827); color:var(--text-main,#f8fafc); box-shadow:0 22px 60px rgba(0,0,0,.34); }
 .header-location-menu[hidden] { display:none !important; }
 .header-location-menu-head { display:flex; align-items:center; gap:10px; min-height:52px; padding:10px 14px; border-bottom:1px solid var(--border,rgba(148,163,184,.18)); font-size:.9rem; font-weight:800; }
@@ -2262,19 +2257,78 @@ body.filter-modal-open{overflow:hidden}
   .header-location-menu { top:calc(100% + 8px); left:0; width:min(100%,420px); max-height:55vh; }
 }
 
+/* Merchant product-posting modal: enforce the active global theme, including
+   dynamically injected inline-styled controls and upload panels. */
+#sellItemModal .modal-details,
+#sellItemModal #sellModalBody {
+  background:var(--bg-card) !important;
+  color:var(--text-main) !important;
+}
+#sellItemModal #sellModalTitle,
+#sellItemModal #sellModalBody h2,
+#sellItemModal #sellModalBody h3,
+#sellItemModal #sellModalBody label,
+#sellItemModal #sellModalBody .filter-label,
+#sellItemModal #sellModalBody p,
+#sellItemModal #sellModalBody span:not(.header-location-option-arrow) {
+  color:var(--text-main) !important;
+}
+#sellItemModal #sellModalBody .modal-desc,
+#sellItemModal #sellModalBody small { color:var(--text-muted) !important; }
+#sellItemModal #sellModalBody input:not([type="checkbox"]),
+#sellItemModal #sellModalBody select,
+#sellItemModal #sellModalBody textarea {
+  color:var(--text-main) !important;
+  background:var(--bg-page) !important;
+  border:1px solid var(--border) !important;
+  border-radius:9px;
+}
+#sellItemModal #sellModalBody input::placeholder,
+#sellItemModal #sellModalBody textarea::placeholder { color:var(--text-muted) !important; opacity:1; }
+#sellItemModal #sellModalBody select option { background:var(--bg-card); color:var(--text-main); }
+#sellItemModal #sellModalBody input[type="file"] { color:var(--text-main) !important; background:transparent !important; }
+#sellItemModal #sellModalBody input[type="file"]::file-selector-button {
+  margin-right:10px; padding:8px 11px; border:1px solid var(--border); border-radius:8px;
+  background:var(--bg-card); color:var(--text-main); font:inherit; cursor:pointer;
+}
+#sellItemModal #sellModalBody #sellImagePreviewGrid { color:var(--text-main); }
+#sellItemModal #sellModalBody #sellImageCount { color:var(--text-muted) !important; }
+#sellItemModal #sellModalBody #sellImagePreviewGrid > div { border-color:var(--border) !important; }
+#sellItemModal #sellModalBody form > div:has(#sellImagesInput) {
+  background:var(--bg-page) !important; border-color:var(--border) !important;
+}
+#sellItemModal #sellModalBody > div[style*="border-top"] { border-color:var(--border) !important; }
+#sellItemModal #sellModalBody > div[style*="border-top"] h3 { color:var(--text-main) !important; }
+:root:not([data-theme="light"]) #sellItemModal #sellModalBody input,
+:root:not([data-theme="light"]) #sellItemModal #sellModalBody select,
+:root:not([data-theme="light"]) #sellItemModal #sellModalBody textarea {
+  background:#0f1a29 !important; color:#f1f5f9 !important; border-color:#34465c !important;
+}
+:root:not([data-theme="light"]) #sellItemModal #sellModalBody form > div:has(#sellImagesInput) {
+  background:#111f30 !important; border-color:#34465c !important;
+}
+:root:not([data-theme="light"]) #sellItemModal #sellModalBody select option { background:#0f1a29; color:#f1f5f9; }
 
-/* Location picker theme contrast + reliable city list visibility */
-.header-location-menu { background:var(--bg-card) !important; color:var(--text-main) !important; border-color:var(--border) !important; }
-.header-location-menu-head { color:var(--text-main) !important; }
-.header-location-option { color:var(--text-main) !important; }
-.header-location-option-copy strong { color:var(--text-main) !important; }
-.header-location-option-copy small,.header-location-option-arrow { color:var(--text-muted) !important; }
-:root[data-theme="light"] .header-location-menu { background:#fff !important; color:#172033 !important; }
-:root[data-theme="light"] .header-location-option,
-:root[data-theme="light"] .header-location-option-copy strong { color:#172033 !important; }
-:root[data-theme="dark"] .header-location-menu { background:#121d2d !important; color:#e7edf5 !important; }
-:root[data-theme="dark"] .header-location-option,
-:root[data-theme="dark"] .header-location-option-copy strong { color:#e7edf5 !important; }
-.header-location-options { display:flex; flex-direction:column; gap:3px; min-height:80px; }
-.header-location-option { flex:0 0 auto; min-height:48px; }
-.header-location-empty { margin:10px 12px; color:var(--text-muted); font-size:.8rem; }
+/* Location selector: restore proper contrast in the default dark theme.
+   The base .location-picker rule used a hard-coded light background, which
+   made its white Dark Mode label appear unreadable. */
+:root:not([data-theme="light"]) .location-picker {
+  background: #172436 !important;
+  color: #F1F5F9 !important;
+  border-color: #34465C !important;
+}
+:root:not([data-theme="light"]) .location-picker:hover {
+  background: #1D3048 !important;
+  border-color: #4B79B8 !important;
+}
+:root:not([data-theme="light"]) .location-picker .location-select-button {
+  color: #F8FAFC !important;
+}
+:root:not([data-theme="light"]) .location-picker .location-icon {
+  color: #8DB6FF !important;
+}
+:root[data-theme="light"] .location-picker {
+  background: #F8FAFC;
+  color: #172033;
+  border-color: var(--border);
+}

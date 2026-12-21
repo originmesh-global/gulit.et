@@ -1,18 +1,15 @@
 const ETHIOPIA_REGIONS = {
-  "Addis Ababa": ["Addis Ababa"],
-  "Dire Dawa": ["Dire Dawa"],
-  "Oromia": ["Adama", "Bishoftu", "Shashemane", "Shashamane", "Jimma", "Nekemte", "Dukem", "Ambo", "Sebeta", "Bale Robe", "Chiro", "Woliso", "Moyale"],
-  "Amhara": ["Bahir Dar", "Gondar", "Dessie", "Kombolcha", "Debre Markos", "Debre Birhan", "Woldia", "Debre Tabor"],
-  "Sidama": ["Hawassa", "Yirgalem", "Aleta Wendo"],
-  "South Ethiopia": ["Arba Minch", "Wolaita Sodo", "Jinka", "Dilla", "Konso", "Sawla"],
-  "Central Ethiopia": ["Hosaena", "Butajira", "Worabe", "Wolkite", "Durame", "Halaba"],
-  "South West Ethiopia": ["Bonga", "Mizan Teferi", "Tepi", "Mettu"],
-  "Tigray": ["Mekelle", "Adigrat", "Axum", "Shire", "Adwa"],
-  "Somali": ["Jigjiga", "Gode", "Kebri Dehar", "Degehabur"],
-  "Afar": ["Semera", "Logia", "Asayita", "Dubti", "Awash"],
-  "Benishangul-Gumuz": ["Assosa", "Bambasi", "Menge", "Gilgel Beles"],
-  "Gambela": ["Gambela", "Itang"],
-  "Harari": ["Harar"]
+  "Addis Ababa": ["Whole Addis Ababa", "Akaki Kality", "Arada", "Bole", "Gullele", "Kirkos", "Kolfe Keranio", "Lideta", "Nifas Silk-Lafto", "Yeka"],
+  "Afar": ["Whole Afar Region","Argoba", "Awsi Rasu", "Fanti Rasu", "Gabi Rasu", "Hari Rasu", "Kilbati Rasu"],
+  "Amhara": ["Whole Amhara Region","Agew Awi", "Bahir Dar", "East Gojjam", "North Gondar", "North shoa", "North Wollo", "South Gondar", "South Wollo", "Wag Hemra", "West Gojjam"],
+  "Benishangul-Gumuz": ["Whole Benishangul-Gumuz Region", "Assosa", "Kamashi", "Bambasi", "Metekel"],
+  "Dire Dawa": ["Whole Dire Dawa", "Dire Dawa City", "GurGura"],
+  "Gambela": ["Whole Gambela Region", "Anuak", "Itang", "Mezenger", "Nuer"],
+  "Harari": ["Whole Harari Region", "Abadir", "Aboker", "Amir Nur", "Erer", "Hakim", "Shenkor", "Jila"],
+  "Oromia": ["Whole Oromia Region", "Adama", "Arsi", "Bale", "Bedele", "Borena", "East Hararge", "East Shoa", "East Welega", "Guji", "Horo Guduru Welega", "Jimma", "Kelem Welega", "Moyale", "North Shoa"],
+  "SNPPR": ["Whole SNPPR", "Arba Minch", "Alaba", "Aleta Wendo", "Gurage", "Hadiya", "South Omo", "Wolayita Sodo", "Yirgalem"],
+  "Somali": ["Whole Somali Region", "Afder", "Degahabur", "Gode", "Jigjiga", "Kebri Beyah", "Korhe", "Liben", "Shinile", "Wardher"],
+  "Tigray": ["Whole Tigray Region", "Central Tigray", "East Tigray", "Mekelle", "North West Tigray", "South Tigray", "West Tigray"]
 };
 
 const CATEGORIES = [

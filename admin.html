@@ -96,7 +96,24 @@
       updateStats();renderAdminListings();renderAdminReceipts();
     }
     document.getElementById('adminLogoutBtn').addEventListener('click',()=>{logoutAdmin();syncAdminView()});
-    document.getElementById('listingFilter').addEventListener('change',renderAdminListings);document.getElementById('receiptFilter').addEventListener('change',renderAdminReceipts);syncAdminView();
+    document.getElementById('listingFilter').addEventListener('change',renderAdminListings);document.getElementById('receiptFilter').addEventListener('change',renderAdminReceipts);
+    // Keep the dashboard current when a seller posts from another tab in the same browser origin.
+    window.addEventListener('storage', event => {
+      if (event.key === LISTINGS_KEY || event.key === null) {
+        updateStats();
+        renderAdminListings();
+      }
+      if (event.key === RECEIPTS_KEY || event.key === null) {
+        updateStats();
+        renderAdminReceipts();
+      }
+    });
+    // Also refresh when returning to an already-open dashboard tab.
+    window.addEventListener('focus', () => { updateStats(); renderAdminListings(); renderAdminReceipts(); });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { updateStats(); renderAdminListings(); renderAdminReceipts(); }
+    });
+    syncAdminView();
   </script>
 </body>
 </html>

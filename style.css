@@ -2332,3 +2332,27 @@ body.filter-modal-open{overflow:hidden}
   color: #172033;
   border-color: var(--border);
 }
+
+/* ======================================================================
+   DARK THEME READABILITY FIXES (prices, brand name, headings, checkout)
+   ====================================================================== */
+:root:not([data-theme="light"]) .brand-name,
+:root:not([data-theme="light"]) .price-current,
+:root:not([data-theme="light"]) .summary-row.total,
+:root:not([data-theme="light"]) .summary-row.total span,
+:root:not([data-theme="light"]) .admin-stat strong,
+:root:not([data-theme="light"]) [style*="var(--indigo)"] { color: #ECFDF5 !important; }
+:root:not([data-theme="light"]) .brand-name span { color: var(--amber) !important; }
+:root:not([data-theme="light"]) .payment-method-option { background: #0f1a29; color: var(--text-main); }
+:root:not([data-theme="light"]) .payment-method-option:has(input:checked) { background: #10321f; border-color: var(--primary); }
+:root:not([data-theme="light"]) .modal-info-box { background: #0f1a29; color: var(--text-main); border-color: var(--border); }
+:root:not([data-theme="light"]) .modal-info-box strong,
+:root:not([data-theme="light"]) .modal-info-box p,
+:root:not([data-theme="light"]) .modal-info-box div { color: var(--text-main); }
+
+/* ---- Contrast + palette polish ---- */
+.condition-badge.new { background: #0A7A4B; color: #FFFFFF; }
+.footer-eyebrow { color: var(--amber) !important; }
+.footer-newsletter-form button { background: linear-gradient(135deg,#0E7C4A,#12A05F) !important; border-color: rgba(167,243,196,.25) !important; color: #fff !important; }
+.footer-newsletter-form button:hover { box-shadow: 0 8px 22px rgba(14,124,74,.35) !important; }
+.footer-newsletter-form input:focus { border-color: #12A05F !important; box-shadow: 0 0 0 3px rgba(14,124,74,.25) !important; }

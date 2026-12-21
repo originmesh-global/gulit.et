@@ -75,8 +75,16 @@ function renderStars(rating) {
 }
 
 function getFallbackImageUrl(product) {
-  const safeLabel = encodeURIComponent(product.title.split('(')[0].trim());
-  return `https://placehold.co/600x450/${product.fallbackColor || '0E7C4A'}/FFFFFF?text=${safeLabel}`;
+  // Local SVG placeholder (no internet needed). Quotes are escaped so it is safe inside onerror="...".
+  const color = String(product.fallbackColor || '0E7C4A').replace(/[^0-9A-Fa-f]/g, '').slice(0, 6) || '0E7C4A';
+  const label = String(product.title || 'Gulit').split('(')[0].trim().slice(0, 34)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">' +
+    '<rect width="600" height="450" fill="#' + color + '"/>' +
+    '<g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".9">' +
+    '<path d="M225 190h150l14 120H211z"/><path d="M255 190v-20a45 45 0 0 1 90 0v20"/></g>' +
+    '<text x="300" y="370" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="700" fill="#fff">' + label + '</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg).replace(/'/g, '%27');
 }
 
 function showToast(message, type = 'default') {

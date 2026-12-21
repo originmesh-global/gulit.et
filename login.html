@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="theme.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#07301F" />
@@ -11,12 +12,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="admin-auth.js" defer></script>
   <script src="auth.js" defer></script>
 </head>
 <body class="auth-page">
   <main class="auth-shell">
     <section class="auth-promo" aria-label="About Gulit">
-      <a class="auth-brand" href="index.html" aria-label="Gulit home"><img src="og_and_logo_assets/logo/gulit-logo-horizontal-white.png" alt="Gulit.et" style="height:48px; width:auto;" /></a>
+      <a class="auth-brand" href="index.html" aria-label="Gulit home">
+        <img src="og_and_logo_assets/logo/gulit-icon.png" alt="" width="46" height="46" />
+        <span>Gulit<span class="auth-brand-dot">.et</span></span>
+      </a>
       <div class="auth-promo-copy">
         <h1>Welcome back to Ethiopia's marketplace.</h1>
         <p>Sign in to keep your favorite local finds and post listings as a verified merchant.</p>
@@ -28,7 +33,10 @@
       </ul>
     </section>
     <section class="auth-panel" aria-labelledby="loginTitle">
-      <img class="auth-panel-logo" src="og_and_logo_assets/logo/gulit-logo-horizontal.png" alt="Gulit.et" />
+      <picture class="auth-logo-picture">
+        <img class="auth-panel-logo auth-panel-logo-dark" src="og_and_logo_assets/logo/gulit-logo-horizontal-white.png" alt="Gulit.et" />
+        <img class="auth-panel-logo auth-panel-logo-light" src="og_and_logo_assets/logo/gulit-logo-horizontal.png" alt="Gulit.et" />
+      </picture>
       <h2 id="loginTitle">Sign in</h2>
       <p class="auth-intro">Demo preview mode: session is stored locally in your browser (do not enter a real password).</p>
       <form class="auth-form" data-auth-form="login" novalidate>

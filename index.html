@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="theme.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gulit Online Shopping — Ethiopia's Vibrant Marketplace</title>
@@ -29,10 +30,10 @@
     <div class="container announcement-inner">
       <div class="announcement-left">
         <span class="announce-pill">Note</span>
-        <span>Gulit connects buyers and sellers. <strong>Price, delivery and payment</strong> are agreed directly with the seller.</span>
+        <span>Gulit Online Shopping: <strong>Price, delivery and payment</strong></span>
       </div>
       <div class="announcement-right">
-        <span>24/7 Support: +251 11 800 9000</span>
+        <span>24/7 Support: +251954619874</span>
       </div>
     </div>
   </div>
@@ -48,6 +49,12 @@
         </div>
       </a>
 
+      <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-expanded="false" aria-controls="headerMenuContent" aria-label="Open navigation menu">
+        <span class="mobile-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="mobile-menu-label">Menu</span>
+      </button>
+
+      <div class="header-menu-content" id="headerMenuContent">
       <!-- Seller City Selector -->
       <div class="location-picker" title="Show listings from one city">
         <svg class="location-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
@@ -56,7 +63,15 @@
         </svg>
         <div class="location-meta">
           <span class="location-label">Location</span>
-          <span id="citySelector" class="location-select" style="cursor:default;">All Ethiopia</span>
+          <button type="button" id="citySelector" class="location-select location-select-button" aria-label="Choose region and city" aria-expanded="false" aria-controls="headerLocationMenu">All Ethiopia <span aria-hidden="true">⌄</span></button>
+        </div>
+        <div class="header-location-menu" id="headerLocationMenu" hidden>
+          <div class="header-location-menu-head">
+            <button type="button" class="location-back-btn" id="locationBackBtn" hidden>← Back</button>
+            <span id="locationMenuTitle">Choose a region</span>
+            <button type="button" class="location-menu-close" id="locationMenuClose" aria-label="Close location menu">×</button>
+          </div>
+          <div class="header-location-options" id="headerLocationOptions" role="listbox" aria-label="Ethiopia regions"></div>
         </div>
       </div>
 
@@ -76,7 +91,7 @@
           type="search"
           id="searchInput"
           class="search-input"
-          placeholder="Search phones, laptops, Habesha kemis, furniture..."
+          placeholder="phones, laptops, furniture..."
           autocomplete="off"
           aria-label="Search products"
         />
@@ -123,80 +138,12 @@
           <span id="cartCounter" class="counter-badge cart-badge">0</span>
         </button>
       </div>
+      </div><!-- /.header-menu-content -->
     </div>
   </header>
 
   <main id="top">
-    <!-- HERO SECTION -->
-    <section class="hero-section">
-      <div class="container">
-        <div class="hero-banner">
-          <div class="hero-content">
-            <div class="hero-eyebrow">
-              <span>🛒 Gulit Online Shopping • Verified Ethiopian Sellers</span>
-            </div>
-            <h1 class="hero-title">
-              Shop Smart, Live Vibrant at <span>Gulit Online Shopping</span>
-            </h1>
-            <p class="hero-subtitle">
-              Find phones, electronics, Habesha fashion, home appliances and more from sellers across Ethiopia. Add items to your cart to see your total, then contact the seller directly.
-            </p>
-            <div class="hero-badges">
-              <span class="promo-badge orange">🏷️ Real Local Prices</span>
-              <span class="promo-badge emerald">📍 Sellers in <span id="heroRegionCount">14</span> Regions</span>
-              <span class="promo-badge amber">🤝 Deal Directly with Sellers</span>
-            </div>
-            <div class="hero-actions">
-              <a href="#productsSection" class="btn-hero-primary" style="text-decoration:none;">
-                Start Shopping
-              </a>
-              <button type="button" id="heroSellBtn" class="btn-hero-secondary">
-                Become a Seller / Post Item
-              </button>
-            </div>
-          </div>
-
-          <!-- How it works card -->
-          <div class="hero-timer-card">
-            <div class="timer-header">
-              <div class="timer-title">
-                <span class="live-dot"></span>
-                How Gulit Works
-              </div>
-            </div>
-            <div class="timer-grid">
-              <div class="timer-box">
-                <div class="timer-num">1</div>
-                <div class="timer-unit">Browse</div>
-              </div>
-              <div class="timer-box">
-                <div class="timer-num">2</div>
-                <div class="timer-unit">Add to Cart</div>
-              </div>
-              <div class="timer-box">
-                <div class="timer-num">3</div>
-                <div class="timer-unit">Call Seller</div>
-              </div>
-            </div>
-            <div class="hero-stats">
-              <div>
-                <div class="stat-val">100%</div>
-                <div class="stat-lbl">Verified Sellers</div>
-              </div>
-              <div>
-                <div class="stat-val"><span id="heroCityCount">35</span> Cities</div>
-                <div class="stat-lbl">Seller Locations</div>
-              </div>
-              <div>
-                <div class="stat-val">0 ETB</div>
-                <div class="stat-lbl">Fees on Gulit</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
+    <!-- HERO PROMO CARD REMOVED: keep the marketplace focused on products -->
     <!-- PRODUCT CATEGORIES STRIP -->
     <section class="categories-section">
       <div class="container">
@@ -207,66 +154,69 @@
       </div>
     </section>
 
-    <!-- DYNAMIC FILTERING & SORTING BAR -->
+    <!-- COMPACT PRODUCT TOOLBAR + ADVANCED FILTERS -->
     <section class="filters-section" id="productsSection">
       <div class="container">
-        <div class="filter-bar">
-          <div class="filter-controls-grid">
-            <div class="filter-group">
-              <label for="priceRange" class="filter-label">
-                <span>Max Price</span>
-                <span id="priceRangeLabel" class="price-readout">Up to 80,000 ETB</span>
-              </label>
-              <input type="range" id="priceRange" class="range-slider" min="1000" max="80000" step="500" value="80000" />
-            </div>
-
-            <div class="filter-group">
-              <label for="conditionFilter" class="filter-label">Condition</label>
-              <select id="conditionFilter" class="filter-select">
-                <option value="All">All Conditions</option>
-                <option value="Brand New">Brand New</option>
-                <option value="Used">Used</option>
-              </select>
-            </div>
-
-            <div class="filter-group">
-              <label for="ratingFilter" class="filter-label">Customer Rating</label>
-              <select id="ratingFilter" class="filter-select">
-                <option value="0">All Ratings</option>
-                <option value="4">4★ &amp; Up</option>
-                <option value="4.5">4.5★ &amp; Up</option>
-              </select>
-            </div>
-
-            <div class="filter-group">
-              <label for="sortSelect" class="filter-label">Sort By</label>
-              <select id="sortSelect" class="filter-select">
-                <option value="featured">Featured Picks</option>
-                <option value="newest">Newest Listings</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="rating-desc">Top Rated</option>
-              </select>
-            </div>
+        <div class="product-toolbar">
+          <div class="product-toolbar-copy">
+            <h2>Explore Products</h2>
+            <div id="resultsCount" class="results-count">Showing products</div>
           </div>
-
-          <div class="filter-meta-row">
-            <div id="resultsCount" class="results-count">Showing 0 products</div>
-            <div class="filter-right-actions">
-              <button type="button" id="dealsOnlyToggle" class="wishlist-filter-pill" style="display:none;">
-                🔥 Hot Deals Only
-              </button>
-              <button type="button" id="wishlistOnlyToggle" class="wishlist-filter-pill">
-                ♥ Saved Only
-              </button>
-              <button type="button" id="resetFiltersBtn" class="reset-filters-btn">
-                Reset Filters
-              </button>
-            </div>
+          <div class="product-toolbar-actions">
+            <button type="button" id="openFiltersBtn" class="advanced-filter-trigger" aria-haspopup="dialog" aria-controls="advancedFilterModal">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10m-7 6h4"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg>
+              <span>Filter Results</span><span id="activeFilterCount" class="filter-count-badge" hidden>0</span>
+            </button>
+            <button type="button" id="wishlistOnlyToggle" class="wishlist-filter-pill">♥ Saved Only</button>
+            <button type="button" id="dealsOnlyToggle" class="wishlist-filter-pill" style="display:none;">🔥 Hot Deals Only</button>
           </div>
         </div>
       </div>
     </section>
+
+    <div id="advancedFilterModal" class="advanced-filter-backdrop" role="dialog" aria-modal="true" aria-labelledby="advancedFilterTitle" aria-hidden="true">
+      <div class="advanced-filter-panel">
+        <div class="advanced-filter-header">
+          <div><span class="advanced-filter-kicker">REFINE YOUR SEARCH</span><h2 id="advancedFilterTitle">Filter Results</h2><p>Find the right product with a few quick filters.</p></div>
+          <button type="button" id="closeFiltersBtn" class="advanced-filter-close" aria-label="Close filters">&times;</button>
+        </div>
+        <div class="advanced-filter-body">
+          <div class="advanced-filter-grid">
+            <div class="filter-group">
+              <label for="minPriceInput" class="filter-label">Minimum Price (ETB)</label>
+              <input type="number" id="minPriceInput" class="filter-select" min="0" max="600000" step="100" value="0" placeholder="Any minimum" />
+            </div>
+            <div class="filter-group">
+              <label for="priceRange" class="filter-label"><span>Maximum Price</span><span id="priceRangeLabel" class="price-readout">Up to 600,000 ETB</span></label>
+              <input type="range" id="priceRange" class="range-slider" min="1000" max="600000" step="500" value="600000" />
+            </div>
+            <div class="filter-group">
+              <label for="conditionFilter" class="filter-label">Condition</label>
+              <select id="conditionFilter" class="filter-select"><option value="All">All Conditions</option><option value="Brand New">Brand New</option><option value="Used">Used</option></select>
+            </div>
+            <div class="filter-group location-filter-group">
+              <label for="regionFilter" class="filter-label">Region / City Administration</label>
+              <select id="regionFilter" class="filter-select"><option value="All Ethiopia">All Ethiopia</option></select>
+              <label for="cityFilter" class="filter-label location-city-label">City</label>
+              <select id="cityFilter" class="filter-select" disabled><option value="All Cities">All Cities</option></select>
+              <p class="location-filter-hint" id="locationFilterHint">Choose a region first to see its cities.</p>
+            </div>
+            <div class="filter-group">
+              <label for="ratingFilter" class="filter-label">Customer Rating</label>
+              <select id="ratingFilter" class="filter-select"><option value="0">All Ratings</option><option value="4">4★ &amp; Up</option><option value="4.5">4.5★ &amp; Up</option></select>
+            </div>
+            <div class="filter-group">
+              <label for="sortSelect" class="filter-label">Sort By</label>
+              <select id="sortSelect" class="filter-select"><option value="featured">Featured Picks</option><option value="newest">Newest Listings</option><option value="price-asc">Price: Low to High</option><option value="price-desc">Price: High to Low</option><option value="rating-desc">Top Rated</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="advanced-filter-footer">
+          <button type="button" id="resetFiltersBtn" class="reset-filters-btn">Clear all</button>
+          <button type="button" id="applyFiltersBtn" class="apply-filters-btn">Show Results</button>
+        </div>
+      </div>
+    </div>
 
     <!-- DYNAMIC PRODUCT GRID -->
     <section class="products-section">
@@ -357,63 +307,121 @@
         <span id="cartTotal">0 ETB</span>
       </div>
       <p class="cart-note">
-        Gulit does not take payments or process orders. Call each seller to confirm the price, delivery and how to pay.
+        Review your items, continue to checkout, and submit your Telebirr or CBE payment receipt for administrator verification.
       </p>
+      <a class="checkout-btn" href="checkout.html" style="display:block;text-align:center;text-decoration:none;">
+        Proceed to Checkout →
+      </a>
     </div>
   </aside>
 
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <!-- FOOTER -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="brand-logo">
-            <img src="og_and_logo_assets/logo/gulit-logo-horizontal-white.png" height="44" style="height:44px; width:auto;" alt="Gulit.et" />
+  <!-- PREMIUM FOOTER -->
+  <footer class="site-footer" id="siteFooter">
+    <div class="footer-glow" aria-hidden="true"></div>
+    <div class="container footer-container">
+      <div class="footer-newsletter">
+        <div class="footer-newsletter-copy">
+          <span class="footer-eyebrow">THE GULIT UPDATE</span>
+          <h2>Good finds. Great stories.</h2>
+          <p>Discover fresh arrivals and marketplace highlights from across Ethiopia.</p>
+        </div>
+        <form class="footer-newsletter-form" id="footerNewsletterForm">
+          <label class="sr-only" for="footerNewsletterEmail">Your email address</label>
+          <input id="footerNewsletterEmail" type="email" placeholder="Enter your email address" autocomplete="email" required />
+          <button type="submit">Stay in the loop <span aria-hidden="true">→</span></button>
+          <small>Newsletter sign-up preview · no email will be sent yet.</small>
+        </form>
+      </div>
+
+      <div class="footer-main">
+        <div class="footer-brand-block">
+          <a class="footer-brand" href="#top" aria-label="Gulit home">
+            <img src="og_and_logo_assets/logo/gulit-logo-horizontal-white.png" alt="Gulit" />
+          </a>
+          <p class="footer-brand-desc">A marketplace built for Ethiopia. Explore everyday essentials, discover local businesses, and find something you love.</p>
+          <div class="footer-socials" aria-label="Social media">
+            <a href="https://www.facebook.com/gulit.et" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+            <a href="https://www.instagram.com/gulit.et" target="_blank" rel="noopener noreferrer" aria-label="Instagram">◎</a>
+            <a href="https://twitter.com/gulit_et" target="_blank" rel="noopener noreferrer" aria-label="X">𝕏</a>
+            <a href="https://www.linkedin.com/company/gulit-et" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
           </div>
-          <p class="footer-brand-desc">
-            Ethiopia's colorful modern marketplace uniting trusted local artisans, verified Addis Ababa electronics shops, and global favorites in one fast, joyful shopping experience.
-          </p>
         </div>
 
-        <div class="footer-col">
-          <h4>Quick Links</h4>
+        <nav class="footer-col" aria-label="Shop links">
+          <h3>Explore Gulit</h3>
           <ul class="footer-links" id="footerCategoryLinks">
-            <li><a href="#productsSection" data-cat="All">All Products</a></li>
-            <li><a href="#productsSection" data-cat="Phones & Tablets">Phones &amp; Tablets</a></li>
+            <li><a href="#productsSection" data-cat="All">All products</a></li>
+            <li><a href="#productsSection" data-cat="Phones & Tablets">Phones &amp; tablets</a></li>
             <li><a href="#productsSection" data-cat="Fashion">Fashion</a></li>
-            <li><a href="#productsSection" data-cat="Home, Furniture & Appliances">Home &amp; Appliances</a></li>
+            <li><a href="#productsSection" data-cat="Home, Furniture & Appliances">Home &amp; appliances</a></li>
           </ul>
-        </div>
+        </nav>
 
-        <div class="footer-col">
-          <h4>Customer Care</h4>
+        <nav class="footer-col" aria-label="Customer support links">
+          <h3>Customer care</h3>
           <ul class="footer-links" id="footerCareLinks">
-            <li><a href="#top" data-msg="Meet sellers in a public place and check the item before you pay.">Safety Tips</a></li>
-            <li><a href="#top" data-msg="Open your cart and tap Call seller to agree on price and delivery.">Contact a Seller</a></li>
-            <li><a href="#top" id="footerSellLink">Sell on Gulit</a></li>
-            <li><a href="#top" data-msg="Support line: +251 11 800 9000 (Addis Ababa)">Help Center</a></li>
+            <li><a href="help.html">Help center</a></li>
+            <li><a href="contact.html">Contact us</a></li>
+            <li><a href="faq.html">FAQs</a></li>
+            <li><a href="shipping-returns.html">Shipping &amp; returns</a></li>
           </ul>
-        </div>
+        </nav>
 
-        <div class="footer-col">
-          <h4>How Gulit Works</h4>
-          <p style="font-size:0.82rem; color:rgba(255,255,255,0.72); line-height:1.55;">
-            Browse listings, add items to your cart to see the total, then call the seller. All deals, delivery and payments happen directly between buyer and seller. No money passes through Gulit.
-          </p>
-        </div>
+        <nav class="footer-col" aria-label="Seller links">
+          <h3>Sell with us</h3>
+          <ul class="footer-links">
+            <li><a href="#top" id="footerSellLink">Become a seller</a></li>
+            <li><a href="seller-guidelines.html">Seller guidelines</a></li>
+            <li><a href="login.html">Seller sign in</a></li>
+          </ul>
+          <div class="footer-local-note"><span class="footer-local-dot"></span> Made for Ethiopia</div>
+        </nav>
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; 2026 Gulit Online Shopping. All rights reserved.</span>
-        <span>Designed with pride in Ethiopia • Group Project</span>
+        <span>© 2026 Gulit Online Shopping. All rights reserved.</span>
+        <div class="footer-legal-links">
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="cookies.html">Cookies</a>
+        </div>
+        <span class="footer-made-in">Thoughtfully made <span aria-hidden="true">♥</span> in Ethiopia</span>
       </div>
     </div>
   </footer>
 
   <!-- MODULAR SCRIPTS -->
+  <!-- Accessible mobile navigation -->
+  <!-- Accessible mobile navigation -->
+  <script>
+    (() => {
+      const toggle = document.getElementById('mobileMenuToggle');
+      const menu = document.getElementById('headerMenuContent');
+      if (!toggle || !menu) return;
+      const setOpen = (open) => {
+        menu.classList.toggle('is-open', open);
+        toggle.classList.toggle('is-active', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+      };
+      toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+      menu.addEventListener('click', (event) => {
+        if (event.target.closest('a')) setOpen(false);
+      });
+      document.addEventListener('click', (event) => {
+        if (toggle.getAttribute('aria-expanded') === 'true' && !menu.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setOpen(false);
+      });
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 900) setOpen(false);
+      });
+    })();
+  </script>
   <script src="products-data.js"></script>
   <script src="merchant.js"></script>
   <script src="main.js"></script>

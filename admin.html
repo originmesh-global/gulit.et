@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="theme.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Admin Dashboard | Gulit Online Shopping</title>
+  <link rel="icon" href="og_and_logo_assets/logo/favicon.png" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-wrap{max-width:1180px;margin:0 auto;padding:30px 18px 64px}
+    .admin-login{max-width:460px;margin:38px auto;padding:26px;background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:0 12px 34px #102a4310}
+    .admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+    .admin-kicker{font-size:.78rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--emerald)}
+    .admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 30px}
+    .admin-stat{padding:18px;background:#fff;border:1px solid var(--border);border-radius:14px}
+    .admin-stat span{display:block;color:var(--text-muted);font-size:.8rem;font-weight:700}
+    .admin-stat strong{display:block;color:var(--indigo);font-size:1.65rem;margin-top:6px}
+    .admin-section{margin:26px 0}
+    .admin-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+    .admin-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0}
+    .admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+    .admin-product-img{width:100%;height:155px;object-fit:cover;border-radius:10px;background:#f1f5f9}
+    .admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .admin-btn{border:0;border-radius:9px;padding:9px 12px;font-weight:800;cursor:pointer}
+    .admin-btn:disabled{opacity:.45;cursor:not-allowed}
+    .admin-approve{background:#dcfce7;color:#166534}.admin-reject{background:#fee2e2;color:#991b1b}
+    .admin-status{display:inline-flex;padding:4px 9px;border-radius:999px;font-size:.72rem;font-weight:800;text-transform:uppercase}
+    .status-pending{background:#fef3c7;color:#92400e}.status-approved{background:#dcfce7;color:#166534}.status-rejected,.status-cancelled{background:#fee2e2;color:#991b1b}
+    .receipt-image{display:block;width:100%;max-height:320px;object-fit:contain;background:#f8fafc;border:1px solid var(--border);border-radius:10px;margin-top:12px;cursor:zoom-in}
+    .admin-empty{padding:24px;text-align:center;color:var(--text-muted);background:#fff;border:1px dashed var(--border);border-radius:12px}
+    .admin-alert{padding:12px 14px;border-radius:10px;background:#fff7ed;color:#9a3412;font-size:.82rem;line-height:1.5;margin-top:14px}
+    .admin-filter{max-width:230px}
+    @media(max-width:760px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:430px){.admin-stats{gap:8px}.admin-stat{padding:13px}.admin-stat strong{font-size:1.35rem}}
+  </style>
+</head>
+<body>
+  <header class="site-header"><div class="container header-main" style="justify-content:space-between;">
+    <a href="index.html" class="brand-logo"><img src="og_and_logo_assets/logo/gulit-icon.png" width="40" height="40" alt="Gulit Logo" style="border-radius:10px;" /><div class="brand-text"><span class="brand-name">Gulit<span>.et</span></span><span class="brand-sub">Admin Dashboard</span></div></a>
+    <a href="index.html" class="icon-action-btn" style="text-decoration:none;border:1px solid var(--border);">← Marketplace</a>
+  </div></header>
+
+  <main class="admin-wrap">
+
+    <section id="adminPanelContent" style="display:none">
+      <div class="admin-top"><div><div class="admin-kicker">Gulit control center</div><h1 style="font-size:1.8rem;color:var(--indigo);margin:4px 0">Admin Dashboard</h1><small id="adminSessionLabel" style="color:var(--text-muted)"></small></div><button type="button" id="adminLogoutBtn" class="reset-filters-btn">Log out</button></div>
+      <div class="admin-stats" aria-label="Marketplace overview">
+        <div class="admin-stat"><span>Known user profiles (this browser)</span><strong id="statUsers">0</strong></div><div class="admin-stat"><span>Seller listings</span><strong id="statProducts">0</strong></div>
+        <div class="admin-stat"><span>Pending approvals</span><strong id="statPendingProducts">0</strong></div><div class="admin-stat"><span>Approved listings</span><strong id="statApprovedProducts">0</strong></div>
+        <div class="admin-stat"><span>Payment receipts</span><strong id="statReceipts">0</strong></div><div class="admin-stat"><span>Pending payments</span><strong id="statPendingPayments">0</strong></div>
+        <div class="admin-stat"><span>Approved payments</span><strong id="statApprovedPayments">0</strong></div><div class="admin-stat"><span>Rejected payments</span><strong id="statRejectedPayments">0</strong></div>
+      </div>
+      <section class="admin-section"><div class="admin-section-head"><div><h2 style="font-size:1.25rem;color:var(--indigo)">Seller listings</h2><p style="font-size:.84rem;color:var(--text-muted)">Approve listings to publish them in the marketplace, or reject/cancel them.</p></div>
+        <select id="listingFilter" class="filter-select admin-filter" aria-label="Filter listings"><option value="all">All listing statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="cancelled">Rejected / Cancelled</option></select></div><div id="adminListingsContainer" class="admin-grid"></div></section>
+      <section class="admin-section"><div class="admin-section-head"><div><h2 style="font-size:1.25rem;color:var(--indigo)">Buyer payment receipts</h2><p style="font-size:.84rem;color:var(--text-muted)">Review the screenshot and independently confirm the transfer before approving.</p></div>
+        <select id="receiptFilter" class="filter-select admin-filter" aria-label="Filter receipts"><option value="all">All payment statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div><div id="adminReceiptsContainer" class="admin-grid"></div></section>
+      <div class="admin-alert"><strong>Important:</strong> A screenshot is only evidence submitted by a buyer; it does not prove that money arrived. Verify the transaction in the receiving Telebirr/CBE account before approving. LocalStorage data is shared only within this browser profile, not across separate devices.</div>
+    </section>
+  </main>
+
+  <script src="products-data.js"></script><script src="admin-auth.js"></script>
+  <script>
+    const RECEIPTS_KEY='gulit_payment_receipts_v1', LISTINGS_KEY='gulit_merchant_listings_v1';
+    const USER_KEYS=['gulit_user','gulit_users_v1','gulit_session','currentUser','loggedInUser'];
+    function readArray(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(_){return[]}}
+    function safe(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+    function money(value){return `${Number(value||0).toLocaleString('en-US')} ETB`}
+    function statusBadge(status){const s=String(status||'pending').toLowerCase();return `<span class="admin-status status-${safe(s)}">${safe(s)}</span>`}
+    function updateStats(){
+      const listings=readArray(LISTINGS_KEY),receipts=readArray(RECEIPTS_KEY),users=new Set();
+      USER_KEYS.forEach(key=>{try{const v=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(v))v.forEach(u=>u?.email&&users.add(String(u.email).toLowerCase()));else if(v?.email)users.add(String(v.email).toLowerCase())}catch(_){}});
+      const values={statUsers:users.size,statProducts:listings.length,statPendingProducts:listings.filter(x=>(x.approvalStatus||'pending')==='pending').length,statApprovedProducts:listings.filter(x=>x.approvalStatus==='approved').length,statReceipts:receipts.length,statPendingPayments:receipts.filter(x=>(x.status||'pending')==='pending').length,statApprovedPayments:receipts.filter(x=>x.status==='approved').length,statRejectedPayments:receipts.filter(x=>x.status==='rejected').length};
+      Object.entries(values).forEach(([id,n])=>document.getElementById(id).textContent=n);
+    }
+    function renderAdminListings(){
+      const filter=document.getElementById('listingFilter').value,container=document.getElementById('adminListingsContainer');
+      const listings=readArray(LISTINGS_KEY).filter(x=>filter==='all'||(x.approvalStatus||'pending')===filter);
+      if(!listings.length){container.innerHTML='<div class="admin-empty">No seller listings in this status.</div>';return}
+      container.innerHTML=listings.map(item=>{const status=item.approvalStatus||'pending',img=item.image||(Array.isArray(item.images)?item.images[0]:'')||'';return `<article class="admin-card">${img?`<img class="admin-product-img" src="${safe(img)}" alt="${safe(item.title)}" loading="lazy">`:''}<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 7px"><strong>${safe(item.title)}</strong>${statusBadge(status)}</div><div style="font-size:.86rem;color:var(--text-muted);line-height:1.7"><div><strong>${money(item.price)}</strong> · ${safe(item.category||'Uncategorized')}</div><div>Seller: ${safe(item.seller||'Unknown')}</div><div>Email: ${safe(item.ownerEmail||'Not provided')}</div><div>Location: ${safe(item.location||'Not provided')}</div><div>Phone: ${safe(item.phone||'Not provided')}</div><div>Submitted: ${item.createdAt?safe(new Date(item.createdAt).toLocaleString()):'Date not recorded'}</div><p style="margin-top:7px;color:var(--text)">${safe(item.description||'')}</p></div><div class="admin-actions"><button class="admin-btn admin-approve" onclick="setListingApproval(${Number(item.id)},'approved')" ${status==='approved'?'disabled':''}>✓ Approve</button><button class="admin-btn admin-reject" onclick="setListingApproval(${Number(item.id)},'cancelled')" ${status==='cancelled'?'disabled':''}>✕ Reject / Cancel</button></div></article>`}).join('');
+    }
+    function setListingApproval(id,status){if(!getAdminSession()){syncAdminView();return}if(!['approved','cancelled'].includes(status))return;const list=readArray(LISTINGS_KEY),i=list.findIndex(x=>Number(x.id)===Number(id));if(i<0)return;list[i]={...list[i],approvalStatus:status,reviewedAt:new Date().toISOString(),reviewedBy:getAdminSession()?.email||'admin'};localStorage.setItem(LISTINGS_KEY,JSON.stringify(list));renderAdminListings();updateStats()}
+    function renderAdminReceipts(){
+      const filter=document.getElementById('receiptFilter').value,container=document.getElementById('adminReceiptsContainer');
+      const receipts=readArray(RECEIPTS_KEY).filter(x=>filter==='all'||(x.status||'pending')===filter);
+      if(!receipts.length){container.innerHTML='<div class="admin-empty">No payment receipts in this status.</div>';return}
+      container.innerHTML=receipts.map(item=>`<article class="admin-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>${safe(item.id)}</strong>${statusBadge(item.status)}</div><div style="font-size:.86rem;color:var(--text-muted);line-height:1.75;margin-top:10px"><div><strong>${safe(item.method||'Payment method not recorded')}</strong> · ${money(item.total)}</div><div>Buyer: ${safe(item.buyerName)}</div><div>Phone: ${safe(item.buyerPhone)}</div><div>Submitted: ${item.createdAt?safe(new Date(item.createdAt).toLocaleString()):'Date not recorded'}</div><div>Transaction reference: ${safe(item.transactionReference||'Not provided')}</div><div>Items: ${Array.isArray(item.items)?item.items.map(x=>`${safe(x.title)} × ${Number(x.qty||1)}`).join(', '):'Not recorded'}</div></div>${item.screenshot?`<a href="${safe(item.screenshot)}" target="_blank" rel="noopener"><img class="receipt-image" src="${safe(item.screenshot)}" alt="Receipt screenshot for ${safe(item.id)}"></a>`:'<p class="admin-empty">No screenshot attached.</p>'}<div class="admin-actions"><button class="admin-btn admin-approve" onclick="setReceiptStatus('${safe(item.id)}','approved')" ${item.status==='approved'?'disabled':''}>✓ Verify & approve</button><button class="admin-btn admin-reject" onclick="setReceiptStatus('${safe(item.id)}','rejected')" ${item.status==='rejected'?'disabled':''}>✕ Reject receipt</button></div>${item.reviewedAt?`<small style="display:block;color:var(--text-muted);margin-top:9px">Reviewed ${safe(new Date(item.reviewedAt).toLocaleString())}</small>`:''}</article>`).join('');
+    }
+    function setReceiptStatus(id,status){if(!getAdminSession()){syncAdminView();return}if(!['approved','rejected'].includes(status))return;const list=readArray(RECEIPTS_KEY),i=list.findIndex(x=>x.id===id);if(i<0)return;if(status==='approved'&&!confirm('Confirm that this transfer has been checked in the receiving account?'))return;list[i]={...list[i],status,reviewedAt:new Date().toISOString(),reviewedBy:getAdminSession()?.email||'admin'};localStorage.setItem(RECEIPTS_KEY,JSON.stringify(list));renderAdminReceipts();updateStats()}
+    function syncAdminView(){
+      const session=getAdminSession();
+      if(!session){window.location.replace('login.html');return}
+      document.getElementById('adminPanelContent').style.display='block';
+      document.getElementById('adminSessionLabel').textContent=`Signed in as ${session.email}`;
+      updateStats();renderAdminListings();renderAdminReceipts();
+    }
+    document.getElementById('adminLogoutBtn').addEventListener('click',()=>{logoutAdmin();syncAdminView()});
+    document.getElementById('listingFilter').addEventListener('change',renderAdminListings);document.getElementById('receiptFilter').addEventListener('change',renderAdminReceipts);syncAdminView();
+  </script>
+</body>
+</html>

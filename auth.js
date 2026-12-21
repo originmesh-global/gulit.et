@@ -110,6 +110,29 @@
 
       const messageEl = form.querySelector('[data-auth-message]');
       const email = (form.elements.email?.value || '').trim();
+      const normalizedEmail = email.toLowerCase();
+
+      // The reserved administrator account signs in through this same sign-in page.
+      // Do not create a regular shopper session for the administrator identity.
+      if (normalizedEmail === 'admin@gulit.et') {
+        if (isSignup) {
+          if (messageEl) messageEl.textContent = 'This email is reserved. Please sign in with your account.';
+          return;
+        }
+
+        const adminResult = typeof loginAdmin === 'function'
+          ? loginAdmin(email, form.elements.password?.value || '')
+          : { ok: false, error: 'Administrator sign-in is unavailable. Please reload the page.' };
+
+        if (!adminResult.ok) {
+          if (messageEl) messageEl.textContent = adminResult.error;
+          return;
+        }
+
+        if (messageEl) messageEl.textContent = 'Administrator signed in. Opening dashboard...';
+        window.setTimeout(() => window.location.assign('admin.html'), 250);
+        return;
+      }
 
       let existing = {};
       try {

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="theme.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#07301F" />
@@ -16,7 +17,10 @@
 <body class="auth-page">
   <main class="auth-shell">
     <section class="auth-promo" aria-label="About Gulit">
-      <a class="auth-brand" href="index.html" aria-label="Gulit home"><img src="og_and_logo_assets/logo/gulit-logo-horizontal-white.png" alt="Gulit.et" style="height:48px; width:auto;" /></a>
+      <a class="auth-brand" href="index.html" aria-label="Gulit home">
+        <img src="og_and_logo_assets/logo/gulit-icon.png" alt="" width="46" height="46" />
+        <span>Gulit<span class="auth-brand-dot">.et</span></span>
+      </a>
       <div class="auth-promo-copy">
         <h1>Create an account to explore products or register as a Gulit merchant.</h1>
       </div>
@@ -27,7 +31,10 @@
       </ul>
     </section>
     <section class="auth-panel" aria-labelledby="signupTitle">
-      <img class="auth-panel-logo" src="og_and_logo_assets/logo/gulit-logo-cart.png" alt="Gulit.et" />
+      <picture class="auth-logo-picture">
+        <img class="auth-panel-logo auth-panel-logo-dark" src="og_and_logo_assets/logo/gulit-logo-horizontal-white.png" alt="Gulit.et" />
+        <img class="auth-panel-logo auth-panel-logo-light" src="og_and_logo_assets/logo/gulit-logo-horizontal.png" alt="Gulit.et" />
+      </picture>
       <h2 id="signupTitle">Create your account</h2>
       <p class="auth-intro">Demo preview mode: passwords are not stored. Session data stays in your browser.</p>
       <form class="auth-form" data-auth-form="signup" novalidate>

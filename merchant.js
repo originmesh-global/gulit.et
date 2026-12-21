@@ -111,6 +111,125 @@ function renderImagePreviews() {
   });
 }
 
+function getOwnMerchantListings(user) {
+  if (!user || typeof getMerchantListings !== 'function') return [];
+  const listings = getMerchantListings();
+  const userEmail = (user.email || '').trim().toLowerCase();
+  const userShop = (user.shopName || user.name || '').trim().toLowerCase();
+
+  return listings.filter(item => {
+    const ownerEmail = (item.ownerEmail || '').trim().toLowerCase();
+    const seller = (item.seller || '').trim().toLowerCase();
+    if (userEmail && ownerEmail) return ownerEmail === userEmail;
+    return Boolean(userShop && seller === userShop);
+  });
+}
+
+function renderMerchantOwnListings(user) {
+  const container = document.getElementById('merchantOwnListings');
+  if (!container) return;
+
+  const mine = getOwnMerchantListings(user);
+  if (!mine.length) {
+    container.innerHTML = '<p style="font-size:0.84rem; color:#64748B;">No listings posted under this account yet.</p>';
+    return;
+  }
+
+  container.innerHTML = mine
+    .map(item => {
+      const status = (item.approvalStatus || 'pending').toUpperCase();
+      const statusColor = status === 'APPROVED' ? '#059669' : status === 'CANCELLED' ? '#DC2626' : '#D97706';
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px; border:1px solid #E5E7EB; border-radius:10px; background:#FFFFFF;">
+          <div style="min-width:0;">
+            <div style="font-weight:700; font-size:0.9rem; color:#0B1720; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              ${escapeHtml(item.title)}
+            </div>
+            <div style="font-size:0.78rem; color:#475569;">
+              ${Number(item.price).toLocaleString('en-US')} ETB • <strong style="color:${statusColor};">${status}</strong>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" onclick="editMerchantListing(${item.id})" style="padding:6px 10px; border-radius:8px; background:#EFF6FF; color:#1D4ED8; font-weight:700; font-size:0.78rem;">
+              Edit
+            </button>
+            <button type="button" onclick="deleteMerchantListing(${item.id})" style="padding:6px 10px; border-radius:8px; background:#FEF2F2; color:#B91C1C; font-weight:700; font-size:0.78rem;">
+              Delete
+            </button>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function canManageMerchantListing(target, user) {
+  if (!target || !user) return false;
+  const email = String(user.email || '').trim().toLowerCase();
+  const ownerEmail = String(target.ownerEmail || '').trim().toLowerCase();
+  if (email && ownerEmail) return email === ownerEmail;
+  const shop = String(user.shopName || user.name || '').trim().toLowerCase();
+  return Boolean(shop && shop === String(target.seller || '').trim().toLowerCase());
+}
+
+function editMerchantListing(productId) {
+  const user = getActiveMerchantSession();
+  const listings = getMerchantListings();
+  const target = listings.find(p => Number(p.id) === Number(productId));
+  if (!canManageMerchantListing(target, user)) {
+    showToast('You can only edit listings posted by your account.');
+    return;
+  }
+
+  const newTitle = prompt('New title:', target.title);
+  if (newTitle === null) return;
+
+  const newPrice = Number(prompt('New price (ETB):', target.price));
+  if (!Number.isFinite(newPrice) || newPrice < 50) {
+    showToast('Please enter a valid price (at least 50 ETB).');
+    return;
+  }
+
+  const newDesc = prompt('New description:', target.description || '');
+  if (newDesc === null) return;
+
+  const updated = listings.map(p =>
+    p.id === productId
+      ? {
+          ...p,
+          title: newTitle.trim() || p.title,
+          price: newPrice,
+          description: newDesc.trim() || p.description,
+          approvalStatus: 'pending',
+          reviewedAt: null,
+          reviewedBy: null,
+          updatedAt: new Date().toISOString()
+        }
+      : p
+  );
+
+  localStorage.setItem('gulit_merchant_listings_v1', JSON.stringify(updated));
+  renderProducts();
+  renderMerchantOwnListings(getActiveMerchantSession());
+  showToast('Listing updated and sent for admin re-approval.', 'success');
+}
+
+function deleteMerchantListing(productId) {
+  const user = getActiveMerchantSession();
+  const listings = getMerchantListings();
+  const target = listings.find(p => Number(p.id) === Number(productId));
+  if (!canManageMerchantListing(target, user)) {
+    showToast('You can only delete listings posted by your account.');
+    return;
+  }
+  if (!confirm(`Delete "${target.title}" from your listings? This cannot be undone.`)) return;
+  const updated = listings.filter(p => Number(p.id) !== Number(productId));
+  localStorage.setItem('gulit_merchant_listings_v1', JSON.stringify(updated));
+  renderProducts();
+  renderMerchantOwnListings(getActiveMerchantSession());
+  showToast('Listing deleted.');
+}
+
 function openSellModal() {
   const modal = document.getElementById('sellItemModal');
   const body = document.getElementById('sellModalBody');
@@ -120,7 +239,7 @@ function openSellModal() {
   if (!user) {
     body.innerHTML = `
       <div style="text-align:center; padding:12px 8px;">
-        <img src="og_and_logo_assets/logo/gulit-logo-tag.png" alt="Gulit.et" style="height:56px; width:auto; display:block; margin:0 auto 14px;" />
+        <img src="og_and_logo_assets/logo/gulit-logo-horizontal.png" alt="Gulit.et" style="height:56px; width:auto; display:block; margin:0 auto 14px;" />
         <h2 id="sellModalTitle" class="modal-title" style="margin-bottom:8px;">Merchant Account Required</h2>
         <p class="modal-desc" style="margin-bottom:18px;">
           To post items for sale on <strong>Gulit Online Shopping</strong>, you need a registered seller account. This helps buyers find and contact verified merchants easily.
@@ -165,7 +284,7 @@ function openSellModal() {
     body.innerHTML = `
       <h2 id="sellModalTitle" class="modal-title">Post a Product on Gulit</h2>
       <p class="modal-desc" style="margin-bottom:12px;">
-        Upload up to ${MAX_UPLOAD_IMAGES} photos of your item. The first photo will be used as the main cover.
+        Upload up to ${MAX_UPLOAD_IMAGES} photos of your item. New listings are sent to Admin for approval before going live.
       </p>
       <form id="postProductForm" style="display:flex; flex-direction:column; gap:10px;">
         <div>
@@ -250,10 +369,17 @@ function openSellModal() {
         </div>
 
         <button type="submit" class="add-to-cart-btn" style="margin-top:6px;">
-          Publish Listing Now
+          Submit Listing for Admin Approval
         </button>
       </form>
+
+      <div style="margin-top:18px; padding-top:14px; border-top:1px solid #E5E7EB;">
+        <h3 style="font-size:0.95rem; color:#0B1720; margin-bottom:8px;">My Listings (Edit / Delete)</h3>
+        <div id="merchantOwnListings" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
     `;
+
+    renderMerchantOwnListings(user);
 
     const sellRegionEl = document.getElementById('sellRegion');
     const sellCityEl = document.getElementById('sellCity');
@@ -309,6 +435,7 @@ function openSellModal() {
         rating: 5.0,
         reviews: 1,
         seller: document.getElementById('sellShopName').value.trim() || 'Local Seller',
+        ownerEmail: (user.email || '').trim(),
         region: document.getElementById('sellRegion').value,
         location: document.getElementById('sellCity').value,
         phone: document.getElementById('sellPhone').value.trim(),
@@ -316,7 +443,9 @@ function openSellModal() {
         image: uploadedImagesData[0] || '',
         images: [...uploadedImagesData],
         fallbackColor: '0E7C4A',
-        isMerchantPost: true
+        isMerchantPost: true,
+        approvalStatus: 'pending',
+        createdAt: new Date().toISOString()
       };
 
       try {
@@ -329,7 +458,7 @@ function openSellModal() {
       uploadedImagesData = [];
       closeSellModal();
       renderProducts();
-      showToast(`"${newProduct.title}" is now live with ${newProduct.images.length} photo(s)!`, 'success');
+      showToast(`"${newProduct.title}" submitted for admin approval!`, 'success');
       document.getElementById('productsSection').scrollIntoView({ behavior: 'smooth' });
     });
   }

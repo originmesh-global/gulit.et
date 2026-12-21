@@ -2,13 +2,15 @@
 let state = {
   searchQuery: '',
   category: 'All',
+  minPrice: 0,
   maxPrice: 600000,
   condition: 'All',
   minRating: 0,
   sortBy: 'featured',
   wishlistOnly: false,
   dealsOnly: false,
-  deliveryCity: 'All Ethiopia',
+  deliveryRegion: 'All Ethiopia',
+  deliveryCity: 'All Cities',
   cart: [],
   wishlist: []
 };
@@ -21,8 +23,17 @@ function loadSavedState() {
     const savedCart = localStorage.getItem('gulit_cart_v2');
     const savedWishlist = localStorage.getItem('gulit_wishlist_v2');
     const savedCity = localStorage.getItem('gulit_city_v2');
+    const savedRegion = localStorage.getItem('gulit_region_v1');
     if (savedCart) state.cart = JSON.parse(savedCart);
     if (savedWishlist) state.wishlist = JSON.parse(savedWishlist);
+    if (savedRegion && (savedRegion === 'All Ethiopia' || ETHIOPIA_REGIONS[savedRegion])) {
+      state.deliveryRegion = savedRegion;
+      state.deliveryCity = savedCity && savedCity !== savedRegion && savedCity !== 'All Ethiopia' ? savedCity : 'All Cities';
+    } else if (savedCity && savedCity !== 'All Ethiopia') {
+      // Migrate the previous single-city preference to the new region/city structure.
+      state.deliveryRegion = getRegionForCity(savedCity) || 'All Ethiopia';
+      state.deliveryCity = state.deliveryRegion === 'All Ethiopia' ? 'All Cities' : savedCity;
+    }
   } catch (err) {
     console.warn('Could not load saved state:', err);
   }
@@ -32,7 +43,8 @@ function persistState() {
   try {
     localStorage.setItem('gulit_cart_v2', JSON.stringify(state.cart));
     localStorage.setItem('gulit_wishlist_v2', JSON.stringify(state.wishlist));
-    localStorage.setItem('gulit_city_v2', state.deliveryCity);
+    localStorage.setItem('gulit_city_v2', state.deliveryCity === 'All Cities' ? state.deliveryRegion : state.deliveryCity);
+    localStorage.setItem('gulit_region_v1', state.deliveryRegion);
   } catch (err) {
     console.warn('Could not save state:', err);
   }
@@ -119,6 +131,101 @@ function renderCategories() {
 }
 
 /* FILTERING, SORTING & RENDERING PRODUCT GRID */
+const CITY_REGION_LOOKUP = Object.fromEntries(
+  Object.entries(ETHIOPIA_REGIONS).flatMap(([region, cities]) => cities.map(city => [city.toLowerCase(), region]))
+);
+function getRegionForCity(city) {
+  return CITY_REGION_LOOKUP[String(city || '').trim().toLowerCase()] || null;
+}
+function getCityOptionsForRegion(region) {
+  const listed = Array.isArray(ETHIOPIA_REGIONS[region]) ? ETHIOPIA_REGIONS[region] : [];
+  const productCities = getAllProducts().map(product => String(product.location || '').trim()).filter(Boolean);
+  const inferred = productCities.filter(city => getRegionForCity(city) === region);
+  // Keep the region's canonical city list visible even when no products are currently listed there.
+  const normalized = new Map();
+  [...listed, ...inferred].forEach(city => {
+    const value = String(city || '').trim();
+    if (value) normalized.set(value.toLocaleLowerCase(), value);
+  });
+  // Common spelling variants should resolve to the same city filter.
+  if (region === 'Oromia') {
+    normalized.delete('shashemane');
+    normalized.set('shashamane', 'Shashamane');
+  }
+  return [...normalized.values()].sort((a, b) => a.localeCompare(b));
+}
+
+function syncLocationControls() {
+  const regionSelect = document.getElementById('regionFilter');
+  const citySelect = document.getElementById('cityFilter');
+  if (!regionSelect || !citySelect) return;
+  const regionNames = Object.keys(ETHIOPIA_REGIONS);
+  regionSelect.innerHTML = '<option value="All Ethiopia">All Ethiopia</option>' + regionNames.map(region => `<option value="${escapeHtml(region)}">${escapeHtml(region)}</option>`).join('');
+  regionSelect.value = state.deliveryRegion;
+  const cities = state.deliveryRegion === 'All Ethiopia' ? [] : getCityOptionsForRegion(state.deliveryRegion);
+  citySelect.innerHTML = '<option value="All Cities">All Cities</option>' + cities.map(city => `<option value="${escapeHtml(city)}">${escapeHtml(city)}</option>`).join('');
+  citySelect.disabled = state.deliveryRegion === 'All Ethiopia' || cities.length === 0;
+  if (state.deliveryCity !== 'All Cities' && cities.includes(state.deliveryCity)) citySelect.value = state.deliveryCity;
+  else { state.deliveryCity = 'All Cities'; citySelect.value = 'All Cities'; }
+  const hint = document.getElementById('locationFilterHint');
+  if (hint) hint.textContent = state.deliveryRegion === 'All Ethiopia' ? 'Showing listings from every region and city.' : `Choose a city in ${state.deliveryRegion}, or keep All Cities.`;
+  const headerLabel = document.getElementById('citySelector');
+  if (headerLabel) headerLabel.innerHTML = `${escapeHtml(state.deliveryCity !== 'All Cities' ? state.deliveryCity : state.deliveryRegion)} <span aria-hidden="true">⌄</span>`;
+}
+
+let headerLocationView = 'regions';
+let headerLocationRegion = null;
+
+function closeHeaderLocationMenu() {
+  const menu = document.getElementById('headerLocationMenu');
+  const trigger = document.getElementById('citySelector');
+  if (!menu || !trigger) return;
+  menu.hidden = true;
+  trigger.setAttribute('aria-expanded', 'false');
+  headerLocationView = 'regions';
+  headerLocationRegion = null;
+}
+
+function renderHeaderLocationMenu() {
+  const menu = document.getElementById('headerLocationMenu');
+  const options = document.getElementById('headerLocationOptions');
+  const title = document.getElementById('locationMenuTitle');
+  const back = document.getElementById('locationBackBtn');
+  if (!menu || !options || !title || !back) return;
+  const makeOption = (label, meta, action, selected=false) => `<button type="button" class="header-location-option${selected ? ' is-selected' : ''}" data-location-action="${action}" role="option" aria-selected="${selected}"><span class="header-location-option-copy"><strong>${escapeHtml(label)}</strong>${meta ? `<small>${escapeHtml(meta)}</small>` : ''}</span><span class="header-location-option-arrow" aria-hidden="true">›</span></button>`;
+  if (headerLocationView === 'cities' && headerLocationRegion) {
+    title.textContent = headerLocationRegion;
+    back.hidden = false;
+    const cities = getCityOptionsForRegion(headerLocationRegion);
+    options.innerHTML = makeOption(`All ${headerLocationRegion}`, 'Show listings across this region', 'all-region', state.deliveryRegion === headerLocationRegion && state.deliveryCity === 'All Cities') + cities.map(city => makeOption(city, 'View listings in this city', `city:${city}`, state.deliveryRegion === headerLocationRegion && state.deliveryCity.toLocaleLowerCase() === city.toLocaleLowerCase())).join('') + (cities.length ? '' : '<p class="header-location-empty">No cities are configured for this region yet.</p>');
+  } else {
+    title.textContent = 'Choose a region';
+    back.hidden = true;
+    options.innerHTML = makeOption('All Ethiopia', 'Show listings from every region', 'all-ethiopia', state.deliveryRegion === 'All Ethiopia') + Object.keys(ETHIOPIA_REGIONS).map(region => makeOption(region, `${getCityOptionsForRegion(region).length} cities & towns`, `region:${region}`, state.deliveryRegion === region)).join('');
+  }
+}
+
+function openHeaderLocationMenu() {
+  const menu = document.getElementById('headerLocationMenu');
+  const trigger = document.getElementById('citySelector');
+  if (!menu || !trigger) return;
+  headerLocationView = 'regions';
+  headerLocationRegion = null;
+  renderHeaderLocationMenu();
+  menu.hidden = false;
+  trigger.setAttribute('aria-expanded', 'true');
+}
+
+function applyHeaderLocation(region, city='All Cities') {
+  state.deliveryRegion = region;
+  state.deliveryCity = city;
+  syncLocationControls();
+  persistState();
+  updateActiveFilterCount();
+  renderProducts();
+  closeHeaderLocationMenu();
+}
+
 function getFilteredProducts() {
   const allProducts = getAllProducts();
   const q = state.searchQuery.trim().toLowerCase();
@@ -133,12 +240,15 @@ function getFilteredProducts() {
       p.seller.toLowerCase().includes(q);
 
     const matchesCategory = state.category === 'All' || p.category === state.category;
-    const matchesPrice = p.price <= state.maxPrice;
+    const matchesPrice = p.price >= state.minPrice && p.price <= state.maxPrice;
     const matchesCondition = state.condition === 'All' || p.condition === state.condition;
     const matchesRating = p.rating >= state.minRating;
     const matchesWishlist = !state.wishlistOnly || state.wishlist.includes(p.id);
     const matchesDeals = !state.dealsOnly || getDiscountPercent(p.price, p.originalPrice) > 0;
-    const matchesLocation = state.deliveryCity === 'All Ethiopia' || p.location === state.deliveryCity;
+    const productRegion = getRegionForCity(p.location);
+    const matchesRegion = state.deliveryRegion === 'All Ethiopia' || productRegion === state.deliveryRegion;
+    const matchesCity = state.deliveryCity === 'All Cities' || String(p.location || '').trim().toLocaleLowerCase() === String(state.deliveryCity).trim().toLocaleLowerCase() || (state.deliveryCity === 'Shashamane' && String(p.location || '').trim().toLocaleLowerCase() === 'shashemane');
+    const matchesLocation = matchesRegion && matchesCity;
 
     return (
       matchesSearch &&
@@ -163,6 +273,12 @@ function getFilteredProducts() {
   }
 
   return filtered;
+}
+
+function updateActiveFilterCount() {
+  const count = (state.minPrice > 0 ? 1 : 0) + (state.maxPrice < 600000 ? 1 : 0) + (state.condition !== 'All' ? 1 : 0) + (state.deliveryRegion !== 'All Ethiopia' ? 1 : 0) + (state.minRating > 0 ? 1 : 0);
+  const badge = document.getElementById('activeFilterCount');
+  if (badge) { badge.textContent = String(count); badge.hidden = count === 0; }
 }
 
 function renderProducts() {
@@ -385,7 +501,7 @@ function renderCartDrawer() {
   if (state.cart.length === 0) {
     container.innerHTML = `
       <div class="cart-empty-msg">
-        <img src="og_and_logo_assets/logo/gulit-logo-bag.png" alt="Gulit.et" style="height:110px; width:auto; display:block; margin:0 auto 10px;" />
+        <img src="og_and_logo_assets/logo/gulit-icon.png" alt="Gulit.et" style="height:110px; width:auto; display:block; margin:0 auto 10px;" />
         <h3>Your cart is empty</h3>
         <p style="font-size:0.86rem;">Add items to see the total price of what you plan to buy.</p>
       </div>
@@ -564,11 +680,14 @@ function syncUIControls() {
   document.getElementById('headerCategorySelect').value = state.category;
   document.getElementById('searchInput').value = state.searchQuery;
   document.getElementById('priceRange').value = state.maxPrice;
+  const minPriceInput = document.getElementById('minPriceInput');
+  if (minPriceInput) minPriceInput.value = state.minPrice;
+  syncLocationControls();
   document.getElementById('priceRangeLabel').textContent = 'Up to ' + formatETB(state.maxPrice);
   document.getElementById('conditionFilter').value = state.condition;
   document.getElementById('ratingFilter').value = String(state.minRating);
   document.getElementById('sortSelect').value = state.sortBy;
-  document.getElementById('citySelector').textContent = 'All Ethiopia';
+
   document.getElementById('wishlistOnlyToggle').classList.toggle('active', state.wishlistOnly);
   document.getElementById('headerWishlistBtn').classList.toggle('active', state.wishlistOnly);
   document.getElementById('dealsOnlyToggle').classList.toggle('active', state.dealsOnly);
@@ -577,21 +696,84 @@ function syncUIControls() {
 function resetAllFilters() {
   state.searchQuery = '';
   state.category = 'All';
-  state.maxPrice = 80000;
+  state.minPrice = 0;
+  state.maxPrice = 600000;
   state.condition = 'All';
   state.minRating = 0;
   state.sortBy = 'featured';
   state.wishlistOnly = false;
   state.dealsOnly = false;
-  state.deliveryCity = 'All Ethiopia';
+  state.deliveryRegion = 'All Ethiopia';
+  state.deliveryCity = 'All Cities';
   persistState();
   syncUIControls();
+  updateActiveFilterCount();
   renderCategories();
   renderProducts();
   showToast('Filters reset to default.');
 }
 
 function initEventListeners() {
+  const filterModal = document.getElementById('advancedFilterModal');
+  const openFiltersBtn = document.getElementById('openFiltersBtn');
+  const closeFiltersBtn = document.getElementById('closeFiltersBtn');
+  const closeFilters = () => { filterModal.classList.remove('is-open'); filterModal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('filter-modal-open'); };
+  const openFilters = () => { filterModal.classList.add('is-open'); filterModal.setAttribute('aria-hidden', 'false'); document.body.classList.add('filter-modal-open'); closeFiltersBtn.focus(); };
+  openFiltersBtn.addEventListener('click', openFilters);
+  closeFiltersBtn.addEventListener('click', closeFilters);
+  filterModal.addEventListener('click', e => { if (e.target === filterModal) closeFilters(); });
+  document.getElementById('applyFiltersBtn').addEventListener('click', closeFilters);
+  document.getElementById('minPriceInput').addEventListener('change', e => {
+    state.minPrice = Math.min(600000, Math.max(0, Number(e.target.value) || 0));
+    e.target.value = state.minPrice;
+    if (state.minPrice > state.maxPrice) { state.maxPrice = state.minPrice; document.getElementById('priceRange').value = Math.min(state.maxPrice, 600000); }
+    renderProducts(); updateActiveFilterCount();
+  });
+  document.getElementById('regionFilter').addEventListener('change', e => {
+    state.deliveryRegion = e.target.value;
+    state.deliveryCity = 'All Cities';
+    syncLocationControls(); persistState(); renderProducts(); updateActiveFilterCount();
+  });
+  document.getElementById('cityFilter').addEventListener('change', e => {
+    state.deliveryCity = e.target.value;
+    syncLocationControls(); persistState(); renderProducts(); updateActiveFilterCount();
+  });
+  const citySelector = document.getElementById('citySelector');
+  const locationMenu = document.getElementById('headerLocationMenu');
+  const locationOptions = document.getElementById('headerLocationOptions');
+  citySelector.addEventListener('click', () => {
+    if (locationMenu.hidden) openHeaderLocationMenu();
+    else closeHeaderLocationMenu();
+  });
+  document.getElementById('locationMenuClose').addEventListener('click', closeHeaderLocationMenu);
+  document.getElementById('locationBackBtn').addEventListener('click', () => {
+    headerLocationView = 'regions';
+    headerLocationRegion = null;
+    renderHeaderLocationMenu();
+  });
+  locationOptions.addEventListener('click', e => {
+    const option = e.target.closest('[data-location-action]');
+    if (!option) return;
+    const action = option.dataset.locationAction;
+    if (action === 'all-ethiopia') {
+      applyHeaderLocation('All Ethiopia', 'All Cities');
+    } else if (action === 'all-region') {
+      applyHeaderLocation(headerLocationRegion, 'All Cities');
+    } else if (action.startsWith('region:')) {
+      headerLocationRegion = action.slice(7);
+      headerLocationView = 'cities';
+      renderHeaderLocationMenu();
+    } else if (action.startsWith('city:')) {
+      applyHeaderLocation(headerLocationRegion, action.slice(5));
+    }
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.location-picker')) closeHeaderLocationMenu();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeHeaderLocationMenu();
+  });
+
   const searchInput = document.getElementById('searchInput');
   searchInput.addEventListener('input', e => {
     state.searchQuery = e.target.value;
@@ -611,32 +793,25 @@ function initEventListeners() {
     renderProducts();
   });
 
-  document.getElementById('citySelector').addEventListener('change', e => {
-    state.deliveryCity = e.target.value;
-    persistState();
-    renderProducts();
-    showToast(`Showing listings in ${state.deliveryCity}.`, 'success');
-  });
-
   document.getElementById('priceRange').addEventListener('input', e => {
     state.maxPrice = Number(e.target.value);
     document.getElementById('priceRangeLabel').textContent = 'Up to ' + formatETB(state.maxPrice);
-    renderProducts();
+    renderProducts(); updateActiveFilterCount();
   });
 
   document.getElementById('conditionFilter').addEventListener('change', e => {
     state.condition = e.target.value;
-    renderProducts();
+    renderProducts(); updateActiveFilterCount();
   });
 
   document.getElementById('ratingFilter').addEventListener('change', e => {
     state.minRating = Number(e.target.value);
-    renderProducts();
+    renderProducts(); updateActiveFilterCount();
   });
 
   document.getElementById('sortSelect').addEventListener('change', e => {
     state.sortBy = e.target.value;
-    renderProducts();
+    renderProducts(); updateActiveFilterCount();
   });
 
   document.getElementById('resetFiltersBtn').addEventListener('click', resetAllFilters);
@@ -676,7 +851,8 @@ function initEventListeners() {
 
   // Merchant Sell Modal Buttons
   document.getElementById('openSellModalBtn').addEventListener('click', openSellModal);
-  document.getElementById('heroSellBtn').addEventListener('click', openSellModal);
+  const heroSellBtn = document.getElementById('heroSellBtn');
+  if (heroSellBtn) heroSellBtn.addEventListener('click', openSellModal);
   document.getElementById('closeSellModalBtn').addEventListener('click', closeSellModal);
   document.getElementById('sellItemModal').addEventListener('click', e => {
     if (e.target.id === 'sellItemModal') closeSellModal();
@@ -693,11 +869,17 @@ function initEventListeners() {
     });
   });
 
-  document.querySelectorAll('#footerCareLinks a[data-msg]').forEach(link => {
-    link.addEventListener('click', () => showToast(link.dataset.msg, 'success'));
+
+  const footerSellLink = document.getElementById('footerSellLink');
+  if (footerSellLink) footerSellLink.addEventListener('click', (event) => { event.preventDefault(); openSellModal(); });
+
+  const footerNewsletterForm = document.getElementById('footerNewsletterForm');
+  if (footerNewsletterForm) footerNewsletterForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    showToast('Newsletter sign-up is a preview and is not connected yet.', 'success');
+    footerNewsletterForm.reset();
   });
 
-  document.getElementById('footerSellLink').addEventListener('click', openSellModal);
 
   // Cart Drawer Open / Close
   document.getElementById('openCartBtn').addEventListener('click', openCartDrawer);
@@ -716,6 +898,8 @@ function initEventListeners() {
       closeQuickView();
       closeCartDrawer();
       closeSellModal();
+      const filterModal = document.getElementById('advancedFilterModal');
+      if (filterModal && filterModal.classList.contains('is-open')) { filterModal.classList.remove('is-open'); filterModal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('filter-modal-open'); }
     }
   });
 }

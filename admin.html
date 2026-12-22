@@ -56,6 +56,7 @@
         <select id="listingFilter" class="filter-select admin-filter" aria-label="Filter listings"><option value="all">All listing statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="cancelled">Rejected / Cancelled</option></select></div><div id="adminListingsContainer" class="admin-grid"></div></section>
       <section class="admin-section"><div class="admin-section-head"><div><h2 style="font-size:1.25rem;color:var(--indigo)">Buyer payment receipts</h2><p style="font-size:.84rem;color:var(--text-muted)">Review the screenshot and independently confirm the transfer before approving.</p></div>
         <select id="receiptFilter" class="filter-select admin-filter" aria-label="Filter receipts"><option value="all">All payment statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div><div id="adminReceiptsContainer" class="admin-grid"></div></section>
+      <div class="admin-alert"><strong>Important:</strong> A screenshot is only evidence submitted by a buyer; it does not prove that money arrived. Verify the transaction in the receiving Telebirr/CBE account before approving. LocalStorage data is shared only within this browser profile, not across separate devices.</div>
     </section>
   </main>
 

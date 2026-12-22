@@ -2356,3 +2356,17 @@ body.filter-modal-open{overflow:hidden}
 .footer-newsletter-form button { background: linear-gradient(135deg,#0E7C4A,#12A05F) !important; border-color: rgba(167,243,196,.25) !important; color: #fff !important; }
 .footer-newsletter-form button:hover { box-shadow: 0 8px 22px rgba(14,124,74,.35) !important; }
 .footer-newsletter-form input:focus { border-color: #12A05F !important; box-shadow: 0 0 0 3px rgba(14,124,74,.25) !important; }
+
+/* ---- Dark theme: Quick View modal (was white card with light text) ---- */
+:root:not([data-theme="light"]) .modal-card { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
+:root:not([data-theme="light"]) .modal-media { background: #0f1a29; }
+:root:not([data-theme="light"]) .modal-close-btn { background: #172640; color: var(--text-main); }
+:root:not([data-theme="light"]) .modal-title,
+:root:not([data-theme="light"]) .modal-price,
+:root:not([data-theme="light"]) .modal-details h2,
+:root:not([data-theme="light"]) .modal-details strong { color: #ECFDF5; }
+:root:not([data-theme="light"]) .modal-info-row a { color: var(--amber); }
+:root:not([data-theme="light"]) .qty-controls { background: #0f1a29; border-color: var(--border); }
+:root:not([data-theme="light"]) .qty-btn,
+:root:not([data-theme="light"]) .qty-val { color: var(--text-main); }
+:root:not([data-theme="light"]) .qty-btn:hover { background: #172640; }
